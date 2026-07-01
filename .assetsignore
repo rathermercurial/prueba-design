@@ -1,0 +1,16 @@
+**/node_modules/**
+**/.git/**
+**/.next/**
+**/.opencode/**
+**/.wrangler/**
+**/.od-skills/**
+**/.npm/**
+**/.cache/**
+frontend/**
+indexer/**
+lib/**
+scripts/**
+docs/**
+*.tsbuildinfo
+package-lock.json
+pnpm-lock.yaml

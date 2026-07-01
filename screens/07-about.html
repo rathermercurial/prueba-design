@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>About — Prueba Protocol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111; --surface: #1a1a1a; --surface-2: #171717; --surface-3: #111827; --surface-4: #1f2937;
+  --fg: #ffffff; --fg-2: rgba(255,255,255,0.7); --fg-3: rgba(255,255,255,0.5); --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08); --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6; --primary-text: #242424; --primary-soft: rgba(42,160,246,0.12);
+  --secondary: #F301F8; --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED; --success: #4ade80;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-2xl: 32px; --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-lg { padding: 16px 32px; font-size: 16px; }
+
+.hero { padding: 80px 0 64px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 600px; height: 600px; background: radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero::after { content: ''; position: absolute; bottom: -300px; left: -200px; width: 700px; height: 700px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; max-width: 880px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 24px; }
+.hero h1 { font-size: clamp(2.5rem, 5.5vw, 4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 24px; }
+.hero h1 .accent { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-tag { font-family: var(--font-mono); font-size: 14px; color: var(--primary); margin-bottom: 20px; }
+.hero p { color: var(--fg-2); font-size: clamp(1.0625rem, 1.4vw, 1.25rem); line-height: 1.6; max-width: 720px; }
+
+.section { padding: 80px 0; }
+.section.tight { padding: 48px 0; }
+.section-eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin-bottom: 16px; }
+.section h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.1; margin-bottom: 20px; letter-spacing: -0.02em; }
+.section-lead { color: var(--fg-2); font-size: 1.0625rem; line-height: 1.55; max-width: 720px; }
+
+.story-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-top: 48px; }
+@media (max-width: 900px) { .story-grid { grid-template-columns: 1fr; gap: 32px; } }
+.story-block { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; }
+.story-block h3 { font-size: 1.25rem; margin-bottom: 16px; }
+.story-block p { color: var(--fg-2); font-size: 15px; line-height: 1.65; margin-bottom: 12px; }
+.story-block p:last-child { margin-bottom: 0; }
+.story-block.problem { border-color: rgba(248,113,113,0.2); }
+.story-block.problem h3 { color: var(--error, #f87171); }
+.story-block.solution { border-color: rgba(74,222,128,0.2); }
+.story-block.solution h3 { color: var(--success); }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+.step-detailed { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; transition: all 0.2s; }
+.step-detailed:hover { background: var(--surface-4); border-color: var(--primary); }
+.step-detailed-num { font-family: var(--font-mono); font-size: 13px; color: var(--primary); font-weight: 500; margin-bottom: 16px; }
+.step-detailed h3 { font-size: 1.25rem; margin-bottom: 12px; }
+.step-detailed p { color: var(--fg-2); font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+.step-detailed ul { list-style: none; padding: 0; }
+.step-detailed li { display: flex; gap: 8px; padding: 6px 0; font-size: 13px; color: var(--fg-2); }
+.step-detailed li::before { content: '→'; color: var(--primary); flex-shrink: 0; }
+
+.principles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 48px; }
+@media (max-width: 720px) { .principles { grid-template-columns: 1fr; } }
+.principle { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; }
+.principle-num { font-family: var(--font-mono); font-size: 12px; color: var(--primary); font-weight: 500; margin-bottom: 16px; }
+.principle h3 { font-size: 1.125rem; margin-bottom: 10px; }
+.principle p { color: var(--fg-2); font-size: 14px; line-height: 1.6; }
+
+.pilots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 48px; }
+@media (max-width: 900px) { .pilots-grid { grid-template-columns: 1fr; } }
+.pilot-card { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 24px; }
+.pilot-tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+.pilot-card h3 { font-size: 1.125rem; margin-bottom: 6px; }
+.pilot-loc { font-size: 12px; color: var(--fg-3); margin-bottom: 12px; }
+.pilot-card p { color: var(--fg-2); font-size: 14px; line-height: 1.55; }
+
+.team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 48px; }
+@media (max-width: 900px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 500px) { .team-grid { grid-template-columns: 1fr; } }
+.team-card { text-align: center; padding: 24px; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); }
+.team-avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--surface-4); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: var(--fg-2); font-family: var(--font-display); font-weight: 800; font-size: 20px; }
+.team-card h3 { font-size: 1rem; margin-bottom: 4px; }
+.team-role { font-size: 12px; color: var(--primary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 8px; }
+.team-card p { color: var(--fg-3); font-size: 13px; line-height: 1.5; }
+
+.code-snippet { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-2); overflow-x: auto; line-height: 1.6; margin-top: 24px; }
+.code-key { color: var(--primary); }
+.code-str { color: var(--success); }
+.code-num { color: var(--secondary); }
+.code-comment { color: var(--fg-4); font-style: italic; }
+
+.cta-section { padding: 80px 0; }
+.cta-card { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); border: 1px solid var(--border); border-radius: var(--radius-3xl); padding: 80px 64px; text-align: center; position: relative; overflow: hidden; }
+@media (max-width: 768px) { .cta-card { padding: 48px 24px; } }
+.cta-card::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.cta-card h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 20px; letter-spacing: -0.02em; position: relative; }
+.cta-card p { color: var(--fg-2); font-size: 1.0625rem; max-width: 560px; margin: 0 auto 32px; line-height: 1.55; position: relative; }
+.cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="../index.html" class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></a>
+    <nav class="nav"><a href="01-home.html">Home</a><a href="02-communities.html">Communities</a><a href="05-stats.html">Stats</a><a href="06-schemas.html">Schemas</a><a href="07-about.html" class="active">About</a></nav>
+    <div class="cta"><a href="08-contact.html" class="btn btn-secondary btn-sm">Contact</a><a href="06-schemas.html" class="btn btn-primary btn-sm">View schemas</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-tag">// Prueba · pruebaprotocol.org</div>
+      <span class="eyebrow">About the protocol</span>
+      <h1>Proof of Recognized Use, <span class="accent">Evidence-Based Attestation.</span></h1>
+      <p>An open protocol for communities to attest that they gathered, decided, and acted — verifiable on EAS, captured via WhatsApp, and free of wallet gatekeeping. Built for the people who already do the work, designed so the people funding it can finally see it.</p>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-eyebrow">Why we built it</div>
+      <h2>The problem, and what we're doing about it.</h2>
+      <p class="section-lead">Community organisations in the Global South — sports clubs, repair cafes, mutual aid groups — do real, valuable work. They gather. They govern. They decide. But none of it is legible to funders, donors, or DAOs. PRUEBA exists to make that work portable, verifiable, and fundable.</p>
+      <div class="story-grid">
+        <div class="story-block problem">
+          <h3>The problem</h3>
+          <p>There's no portable proof of community activity that travels with the community. Existing tools (POAP, Snapshot, Gitcoin) require wallets, crypto literacy, and English — all dealbreakers for grassroots sports clubs in Hargeisa, San Juan Sacatepéquez, or Lagos.</p>
+          <p>Funders ask "how many people used the court last month?" and the answer is a spreadsheet, if anything. The data exists — it's just trapped in WhatsApp groups and someone's memory.</p>
+        </div>
+        <div class="story-block solution">
+          <h3>What PRUEBA does</h3>
+          <p>PRUEBA is a protocol built on EAS (Ethereum Attestation Service) that lets communities attest two things: we gathered, and we decided. A WhatsApp or Telegram bot is the primary interface — no wallet required for the community, the bot holds a delegated signing key.</p>
+          <p>Communities describe what happened in natural language. The bot creates the attestation, pins metadata to IPFS, and writes to Base. The result is portable, verifiable proof that funders can read — without the community ever needing crypto literacy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-eyebrow">How it works</div>
+      <h2>Three steps from a chat message to a verifiable record.</h2>
+      <p class="section-lead">No wallets for the community. No crypto literacy required. The protocol abstracts the chain so the people doing the work can keep doing it.</p>
+      <div class="steps">
+        <div class="step-detailed">
+          <div class="step-detailed-num">01 / DEFINE</div>
+          <h3>Pick or register a schema</h3>
+          <p>Communities choose from the open schema registry — activity, governance, certification, attendance — or register a new one tailored to their workflow. Each schema is an EAS contract with explicit fields.</p>
+          <ul>
+            <li>8 schemas live today</li>
+            <li>Any community can author a new one</li>
+            <li>Versioned and forever verifiable</li>
+          </ul>
+        </div>
+        <div class="step-detailed">
+          <div class="step-detailed-num">02 / RECORD</div>
+          <h3>Chat it into the bot</h3>
+          <p>The community WhatsApp bot listens for natural-language descriptions of activity. It parses the input, prompts for any missing fields, then creates the attestation, pins metadata to IPFS, and writes to Base — all in one round-trip.</p>
+          <ul>
+            <li>Works in Somali, English, Spanish</li>
+            <li>Confirmation message with on-chain link</li>
+            <li>Multisig attestation supported</li>
+          </ul>
+        </div>
+        <div class="step-detailed">
+          <div class="step-detailed-num">03 / DISCOVER</div>
+          <h3>Anyone can verify, no wallet needed</h3>
+          <p>Funders, DAOs, and partner communities browse the registry, drill into a community's profile, and read the on-chain evidence. PRUEBA's web frontend is the public face — no crypto required, just a working browser.</p>
+          <ul>
+            <li>Search by community, schema, or UID</li>
+            <li>Full audit trail per attestation</li>
+            <li>Export-friendly for grant reports</li>
+          </ul>
+        </div>
+      </div>
+      <div class="code-snippet"><span class="code-comment"># What a recording looks like in the WhatsApp group</span>
+
+<span class="code-key">@prueba-bot</span> we just finished practice. 23 girls, 90 min, football at Banadir stadium
+
+<span class="code-comment"># Bot responds in seconds</span>
+
+✓ Session recorded: <span class="code-num">23</span> participants, <span class="code-num">90</span> min football at Banadir stadium
+  Attested on Base · tx <span class="code-str">0x8f2a…e1f2</span>
+  Schema: prueba-activity-v1 · <span class="code-str">https://pruebaprotocol.org/attestations/0x9a3f8b2c…8e2d</span></div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-eyebrow">What we won't compromise on</div>
+      <h2>Four principles, written down so they can't drift.</h2>
+      <div class="principles">
+        <div class="principle">
+          <div class="principle-num">01</div>
+          <h3>No wallet required for the community</h3>
+          <p>The bot holds a delegated key. Members of the community never need to install MetaMask, fund a wallet, or sign a transaction. The protocol meets them where they are — in the group chat.</p>
+        </div>
+        <div class="principle">
+          <div class="principle-num">02</div>
+          <h3>Multilingual by default</h3>
+          <p>The bot speaks Somali, English, and Spanish on day one. Every string in the protocol and the frontend is localised before it ships. Crypto-typical English-only interfaces are a fail mode we explicitly reject.</p>
+        </div>
+        <div class="principle">
+          <div class="principle-num">03</div>
+          <h3>Open protocol, not a platform</h3>
+          <p>The schemas, the indexer, the API, the bot framework — all open source, all forkable. No community should be locked into PRUEBA's hosted infrastructure. They should be able to run it themselves if they want.</p>
+        </div>
+        <div class="principle">
+          <div class="principle-num">04</div>
+          <h3>Evidence over claims</h3>
+          <p>Every attestation is backed by a structured payload (on-chain) and a freeform metadata document (IPFS) that the community controls. The point isn't to log activity — it's to make the activity legible to people who weren't there.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-eyebrow">Pilots</div>
+      <h2>Where PRUEBA is running today.</h2>
+      <p class="section-lead">Three communities in three countries, plus an expanding network. Every new pilot adds schemas, locales, and edge cases to the protocol.</p>
+      <div class="pilots-grid">
+        <div class="pilot-card">
+          <span class="pilot-tag">Phase 1 · Live</span>
+          <h3>Sarreya Sport</h3>
+          <div class="pilot-loc">Hargeisa, Somaliland</div>
+          <p>Women's football club, 23 players. Sessions and team decisions attested since April 2026. The original pilot — everything we know about how communities actually use this comes from them.</p>
+        </div>
+        <div class="pilot-card">
+          <span class="pilot-tag">Phase 3 · Live</span>
+          <h3>Hoops Sagrado</h3>
+          <div class="pilot-loc">San Juan Sacatepéquez, Guatemala</div>
+          <p>Basketball, youth. Court usage data is being used in a real funding application for a second court. Spanish-language bot in active use since May 2026.</p>
+        </div>
+        <div class="pilot-card">
+          <span class="pilot-tag">Phase 2 · Live</span>
+          <h3>Repair Cafe London</h3>
+          <div class="pilot-loc">London, United Kingdom</div>
+          <p>Monthly repair sessions, English-language bot. Sessions feed the 2026 council grant cycle. First non-sport community in the registry.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-eyebrow">Built by</div>
+      <h2>The people behind the protocol.</h2>
+      <p class="section-lead">A small core team, distributed across the network we're building. All work is open source and on-chain attributed where it counts.</p>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-avatar" style="background: linear-gradient(135deg, #2AA0F6, #F301F8);">HR</div>
+          <h3>Heenal Rajani</h3>
+          <div class="team-role">Co-author · protocol</div>
+          <p>PRD co-author. Owns the schema spec and the bot behaviour spec.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar" style="background: linear-gradient(135deg, #4ade80, #2AA0F6);">TJ</div>
+          <h3>Tej</h3>
+          <div class="team-role">Co-author · engineering</div>
+          <p>Indexer, API, and Base integration. Owns the EAS deployment.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar" style="background: linear-gradient(135deg, #F301F8, #5A6DED);">HA</div>
+          <h3>Hibo Aden</h3>
+          <div class="team-role">Pilot lead · Sarreya</div>
+          <p>Captain of Sarreya Sport. Owns the WhatsApp workflow for the original pilot.</p>
+        </div>
+        <div class="team-card">
+          <div class="team-avatar" style="background: linear-gradient(135deg, #5A6DED, #4ade80);">JM</div>
+          <h3>Julio Mateo</h3>
+          <div class="team-role">Pilot lead · Hoops</div>
+          <p>Coordinator at Hoops Sagrado. Spanish-language bot testing and onboarding.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>Run PRUEBA in your community.</h2>
+        <p>If you're running a community, club, or co-op that wants portable proof of what you do — we'd love to talk. Onboarding takes a week, the bot is free, and we can support you in your language.</p>
+        <div class="cta-actions">
+          <a href="08-contact.html" class="btn btn-primary btn-lg">Get in touch</a>
+          <a href="https://github.com/explorience/prueba-protocol" class="btn btn-secondary btn-lg">View on GitHub ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="01-home.html">Home</a></li><li><a href="02-communities.html">Communities</a></li><li><a href="05-stats.html">Stats</a></li><li><a href="06-schemas.html">Schemas</a></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><a href="07-about.html">About</a></li><li><a href="07-about.html">Docs</a></li><li><a href="07-about.html">GitHub</a></li><li><a href="06-schemas.html">API</a></li></ul></div>
+      <div class="footer-col"><h4>Connect</h4><ul><li><a href="08-contact.html">Contact</a></li><li><a href="08-contact.html">Telegram</a></li><li><a href="08-contact.html">Discord</a></li><li><a href="08-contact.html">Farcaster</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

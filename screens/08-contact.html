@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact — Prueba Protocol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111; --surface: #1a1a1a; --surface-2: #171717; --surface-3: #111827; --surface-4: #1f2937;
+  --fg: #ffffff; --fg-2: rgba(255,255,255,0.7); --fg-3: rgba(255,255,255,0.5); --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08); --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6; --primary-text: #242424; --primary-soft: rgba(42,160,246,0.12);
+  --secondary: #F301F8; --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED; --success: #4ade80;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-2xl: 32px; --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-lg { padding: 16px 32px; font-size: 16px; }
+
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-3); margin-bottom: 24px; }
+.breadcrumb a { color: var(--fg-3); transition: color 0.15s; }
+.breadcrumb a:hover { color: var(--fg); }
+.breadcrumb .sep { color: var(--fg-4); }
+
+.page-header { padding: 64px 0 40px; position: relative; }
+.page-header::before { content: ''; position: absolute; top: 0; right: 0; width: 500px; height: 500px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.page-header-inner { position: relative; max-width: 720px; }
+.page-header h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 16px; }
+.page-header p { color: var(--fg-2); font-size: 1.125rem; line-height: 1.55; }
+
+.contact-section { padding: 32px 0 64px; }
+.contact-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; align-items: start; }
+@media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+.panel { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 40px; }
+@media (max-width: 600px) { .panel { padding: 28px; } }
+.panel-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; }
+.panel-sub { color: var(--fg-2); font-size: 14px; margin-bottom: 28px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 600px) { .form-row { grid-template-columns: 1fr; gap: 0; } }
+.form-row.single { grid-template-columns: 1fr; }
+.form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.form-field label { font-size: 13px; color: var(--fg-2); font-weight: 700; }
+.form-field label .req { color: var(--primary); }
+.form-field input, .form-field select, .form-field textarea {
+  width: 100%; padding: 14px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+  color: var(--fg); font-family: var(--font-body); font-size: 14px; outline: 0; transition: border-color 0.15s;
+}
+.form-field input::placeholder, .form-field textarea::placeholder { color: var(--fg-3); }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: var(--primary); }
+.form-field textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+.form-field select { appearance: none; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.5)' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.form-field input[type="checkbox"] { width: 18px; height: 18px; margin-right: 8px; accent-color: var(--primary); }
+.checkbox-field { display: flex; align-items: center; font-size: 13px; color: var(--fg-2); }
+.form-actions { display: flex; align-items: center; gap: 16px; margin-top: 24px; flex-wrap: wrap; }
+.form-note { font-size: 12px; color: var(--fg-3); }
+
+.channel-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px; }
+.channel { display: flex; align-items: center; gap: 16px; padding: 18px 20px; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-lg); transition: all 0.15s; }
+.channel:hover { background: var(--surface-4); border-color: var(--primary); }
+.channel-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--surface-4); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; }
+.channel-content { flex: 1; min-width: 0; }
+.channel-name { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+.channel-desc { font-size: 12px; color: var(--fg-3); }
+.channel-link { color: var(--primary); font-size: 13px; font-weight: 700; }
+.channel-meta { font-family: var(--font-mono); font-size: 12px; color: var(--fg-3); }
+
+.faq-section { padding: 64px 0; }
+.faq-section h2 { font-size: clamp(1.75rem, 3.5vw, 2.25rem); margin-bottom: 32px; }
+.faq-list { display: flex; flex-direction: column; gap: 0; max-width: 880px; }
+.faq-item { border-bottom: 1px solid var(--border); padding: 24px 0; }
+.faq-item:first-child { padding-top: 0; }
+.faq-q { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: start; gap: 16px; }
+.faq-q::before { content: '?'; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font-family: var(--font-mono); font-size: 14px; flex-shrink: 0; }
+.faq-a { color: var(--fg-2); font-size: 15px; line-height: 1.65; padding-left: 44px; }
+.faq-a a { color: var(--primary); }
+
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="../index.html" class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></a>
+    <nav class="nav"><a href="01-home.html">Home</a><a href="02-communities.html">Communities</a><a href="05-stats.html">Stats</a><a href="06-schemas.html">Schemas</a><a href="07-about.html">About</a></nav>
+    <div class="cta"><a href="08-contact.html" class="btn btn-secondary btn-sm active">Contact</a><a href="02-communities.html" class="btn btn-primary btn-sm">Communities</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Contact</span></nav>
+      <div class="page-header-inner">
+        <h1>Get in touch.</h1>
+        <p>If you run a community that wants portable proof of what it does, if you're a funder evaluating PRUEBA, or if you're a developer who wants to build on the protocol — drop us a line. We respond in 1–2 working days.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact-section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="panel">
+          <h2 class="panel-title">Send a message</h2>
+          <p class="panel-sub">Pick the topic that matches — it routes to the right person on the team.</p>
+          <form onsubmit="event.preventDefault(); alert('This is a design-mode prototype — no message will be sent.');">
+            <div class="form-row">
+              <div class="form-field">
+                <label>Name <span class="req">*</span></label>
+                <input type="text" placeholder="Hibo Aden" required>
+              </div>
+              <div class="form-field">
+                <label>Email <span class="req">*</span></label>
+                <input type="email" placeholder="you@community.org" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label>Organisation</label>
+                <input type="text" placeholder="Sarreya Sport Hargeisa">
+              </div>
+              <div class="form-field">
+                <label>Country</label>
+                <input type="text" placeholder="Somaliland">
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="form-field">
+                <label>What's on your mind? <span class="req">*</span></label>
+                <select required>
+                  <option value="">Choose a topic…</option>
+                  <option>Onboard my community as a pilot</option>
+                  <option>I'm a funder / DAO evaluating PRUEBA</option>
+                  <option>I'm a developer integrating with the protocol</option>
+                  <option>Press / media inquiry</option>
+                  <option>Partnership / integration</option>
+                  <option>Something else</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row single">
+              <div class="form-field">
+                <label>Message <span class="req">*</span></label>
+                <textarea placeholder="Tell us what you're working on, what you'd like to use PRUEBA for, and any constraints we should know about (language, location, deadlines)…" required></textarea>
+              </div>
+            </div>
+            <div class="form-field">
+              <label class="checkbox-field">
+                <input type="checkbox"> I'd prefer to be reached in Spanish, Somali, or another language
+              </label>
+            </div>
+            <div class="form-field">
+              <label class="checkbox-field">
+                <input type="checkbox"> Send me a copy of the protocol PRD
+              </label>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Send message</button>
+              <span class="form-note">We reply within 1–2 working days · English, Spanish, or Somali</span>
+            </div>
+          </form>
+        </div>
+
+        <div>
+          <div class="panel" style="margin-bottom: 20px;">
+            <h2 class="panel-title">Direct channels</h2>
+            <p class="panel-sub">Skip the form if you'd rather jump straight in.</p>
+            <div class="channel-list">
+              <a class="channel" href="https://t.me/pruebaprotocol">
+                <div class="channel-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg></div>
+                <div class="channel-content">
+                  <div class="channel-name">Telegram</div>
+                  <div class="channel-desc">Fastest replies · Heenal &amp; Tej, 9am–9pm UTC</div>
+                </div>
+                <div class="channel-link">→</div>
+              </a>
+              <a class="channel" href="https://github.com/explorience/prueba-protocol">
+                <div class="channel-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-1.93c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.68 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.47.11-3.05 0 0 .96-.31 3.15 1.18a10.93 10.93 0 0 1 5.74 0c2.19-1.49 3.15-1.18 3.15-1.18.62 1.58.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.41-5.25 5.7.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.55C20.21 21.39 23.5 17.08 23.5 12 23.5 5.65 18.35.5 12 .5z"/></svg></div>
+                <div class="channel-content">
+                  <div class="channel-name">GitHub</div>
+                  <div class="channel-desc">Issues, PRs, RFCs · all development happens here</div>
+                </div>
+                <div class="channel-link">→</div>
+              </a>
+              <a class="channel" href="https://warpcast.com/prueba">
+                <div class="channel-icon" style="color: var(--secondary); background: var(--secondary-soft);"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h18v18H3V3zm4 4v10h2v-4h2v4h2V7H7zm10 0h-4v10h2v-3h2c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2zm-2 5V9h2v3h-2z"/></svg></div>
+                <div class="channel-content">
+                  <div class="channel-name">Farcaster</div>
+                  <div class="channel-desc">@prueba · protocol updates and ecosystem chat</div>
+                </div>
+                <div class="channel-link">→</div>
+              </a>
+              <a class="channel" href="mailto:hello@pruebaprotocol.org">
+                <div class="channel-icon" style="color: var(--success); background: rgba(74,222,128,0.12);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg></div>
+                <div class="channel-content">
+                  <div class="channel-name">Email</div>
+                  <div class="channel-desc">hello@pruebaprotocol.org · for formal / slower threads</div>
+                </div>
+                <div class="channel-link">→</div>
+              </a>
+              <a class="channel" href="https://discord.gg/prueba">
+                <div class="channel-icon" style="color: #5865F2;"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.36 18.36 0 0 0-5.4 0 12.65 12.65 0 0 0-.62-1.26.07.07 0 0 0-.08-.04 19.84 19.84 0 0 0-4.93 1.52.07.07 0 0 0-.03.03C1.07 9.05.35 13.6.7 18.1a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12c.13-.1.25-.2.37-.3a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08.01c.12.1.24.2.37.3a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.84 19.84 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.44-5.18-.84-9.7-3.55-13.7a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.41 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.41-2.16 2.41zm7.97 0c-1.18 0-2.16-1.08-2.16-2.41 0-1.33.95-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.41-2.16 2.41z"/></svg></div>
+                <div class="channel-content">
+                  <div class="channel-name">Discord</div>
+                  <div class="channel-desc">#protocol · #pilots · #dev · 412 members</div>
+                </div>
+                <div class="channel-link">→</div>
+              </a>
+            </div>
+
+            <div style="padding: 20px; background: var(--surface-4); border-radius: var(--radius-lg); border: 1px solid var(--border);">
+              <div style="font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 8px;">Response time</div>
+              <div style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; margin-bottom: 4px;">~ 18 hours</div>
+              <div style="font-size: 12px; color: var(--fg-3);">Last 30 days · across all channels</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq-section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <h2>Frequently asked</h2>
+      <div class="faq-list">
+        <div class="faq-item">
+          <div class="faq-q">How long does it take to onboard a new community?</div>
+          <div class="faq-a">A pilot community can be up and running in about a week. We register your entity, deploy the WhatsApp bot to your group, and walk your admin through the bot commands. The first attestation typically happens within 48 hours of bot deployment. The full pilot (3 months of consistent attestation) takes about 90 days to reach the data threshold most funders want to see.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Does the community need to hold a wallet or buy crypto?</div>
+          <div class="faq-a">No. The bot holds a delegated signing key. Community members interact only via WhatsApp or Telegram — they type a message describing what happened, the bot confirms, and the attestation is written. The community never sees a wallet address, signs a transaction, or pays a gas fee. The gas is sponsored by the protocol's paymaster.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">What languages does the bot support?</div>
+          <div class="faq-a">On day one: Somali, English, and Spanish. The bot can parse natural-language session descriptions in any of these three languages and produces the same structured attestation. We're actively working on Portuguese and Tagalog for the next release. Custom locales can be added per pilot.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Can I use PRUEBA's data in a grant application?</div>
+          <div class="faq-a">Yes — that's the entire point. Every attestation has a public Basescan link and an EAS Scan page. You can include these directly in grant applications, and any reviewer can verify the data on-chain without needing to use our UI. For bulk export, our API at <a href="https://api.pruebaprotocol.org">api.pruebaprotocol.org</a> returns paginated JSON.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">Is PRUEBA only for sports?</div>
+          <div class="faq-a">No — the protocol is general-purpose, the schema registry is open, and any community can register a new schema. We're piloting with sports clubs because that's the AIFS network, but the same primitives work for mutual aid networks, repair cafes, climate action groups, and local DAOs. Repair Cafe London is in the network today; Climate Stewards SP is next.</div>
+        </div>
+        <div class="faq-item">
+          <div class="faq-q">How is PRUEBA different from POAP or Snapshot?</div>
+          <div class="faq-a">POAP issues NFT badges to attendees (requires a wallet). Snapshot is for token-weighted governance votes (requires tokens). PRUEBA is for activity and decisions that happen without wallets, without tokens, and often without English — and the resulting attestations are designed to be legible to funders, not just to crypto-native audiences.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="01-home.html">Home</a></li><li><a href="02-communities.html">Communities</a></li><li><a href="05-stats.html">Stats</a></li><li><a href="06-schemas.html">Schemas</a></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><a href="07-about.html">About</a></li><li><a href="07-about.html">Docs</a></li><li><a href="07-about.html">GitHub</a></li><li><a href="06-schemas.html">API</a></li></ul></div>
+      <div class="footer-col"><h4>Connect</h4><ul><li><a href="08-contact.html">Contact</a></li><li><a href="08-contact.html">Telegram</a></li><li><a href="08-contact.html">Discord</a></li><li><a href="08-contact.html">Farcaster</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

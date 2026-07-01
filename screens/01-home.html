@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prueba Protocol — Coordination infrastructure for grassroots communities</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111;
+  --surface: #1a1a1a;
+  --surface-2: #171717;
+  --surface-3: #111827;
+  --surface-4: #1f2937;
+  --fg: #ffffff;
+  --fg-2: rgba(255,255,255,0.7);
+  --fg-3: rgba(255,255,255,0.5);
+  --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08);
+  --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6;
+  --primary-text: #242424;
+  --primary-soft: rgba(42,160,246,0.12);
+  --primary-glow: rgba(42,160,246,0.4);
+  --secondary: #F301F8;
+  --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED;
+  --success: #4ade80;
+  --error: #f87171;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-3xl: 48px;
+  --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+/* Header */
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-ghost { background: transparent; color: var(--fg-2); }
+.btn-ghost:hover { color: var(--fg); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-lg { padding: 16px 32px; font-size: 16px; }
+
+/* Hero */
+.hero { padding: 80px 0 96px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 600px; height: 600px; background: radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero::after { content: ''; position: absolute; bottom: -300px; left: -200px; width: 700px; height: 700px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; position: relative; z-index: 1; }
+@media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 48px; } }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 24px; }
+.eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); animation: pulse 2.5s infinite; }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+.hero h1 { font-size: clamp(2.25rem, 5vw, 4rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 24px; }
+.hero h1 .accent { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-sub { font-size: clamp(1.0625rem, 1.4vw, 1.1875rem); color: var(--fg-2); line-height: 1.55; margin-bottom: 36px; max-width: 560px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-visual { position: relative; aspect-ratio: 1; max-width: 460px; margin: 0 auto; width: 100%; }
+.network-svg { width: 100%; height: 100%; }
+.network-svg .node { fill: var(--surface-3); stroke: var(--border-2); stroke-width: 1.5; }
+.network-svg .node.active { fill: var(--primary); stroke: var(--primary); filter: drop-shadow(0 0 10px var(--primary-glow)); }
+.network-svg .link { stroke: var(--border-2); stroke-width: 1; }
+.network-svg .link.active { stroke: var(--primary); stroke-width: 1.5; opacity: 0.5; }
+.network-svg .label { fill: var(--fg-2); font-family: var(--font-mono); font-size: 9px; }
+.network-svg .label.active { fill: var(--primary); font-weight: 700; }
+
+/* Stats */
+.stats-bar { padding: 48px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+@media (max-width: 768px) { .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 24px; } }
+.stat-num { font-family: var(--font-display); font-size: clamp(2rem, 3.5vw, 2.75rem); font-weight: 800; color: var(--fg); line-height: 1; margin-bottom: 8px; letter-spacing: -0.02em; }
+.stat-num .accent { color: var(--primary); }
+.stat-label { font-size: 12px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.stat-sub { font-size: 12px; color: var(--fg-4); margin-top: 4px; font-family: var(--font-mono); }
+
+/* Section */
+.section { padding: 96px 0; }
+@media (max-width: 768px) { .section { padding: 64px 0; } }
+.section-head { max-width: 720px; margin-bottom: 48px; }
+.section-head.flex { display: flex; justify-content: space-between; align-items: end; max-width: none; gap: 24px; flex-wrap: wrap; }
+.section-eyebrow { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary); margin-bottom: 16px; }
+.section-head h2 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.02em; }
+.section-head p { color: var(--fg-2); font-size: 1.0625rem; line-height: 1.55; }
+
+/* Steps */
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+@media (max-width: 900px) { .steps { grid-template-columns: 1fr; } }
+.step { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; transition: all 0.2s; }
+.step:hover { background: var(--surface-4); border-color: var(--primary); }
+.step-num { font-family: var(--font-mono); font-size: 11px; color: var(--primary); font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.step-num::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.step h3 { font-size: 1.25rem; margin-bottom: 12px; }
+.step p { color: var(--fg-2); font-size: 14px; line-height: 1.6; }
+.step-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--primary-soft); border: 1px solid rgba(42,160,246,0.2); display: flex; align-items: center; justify-content: center; margin-bottom: 20px; color: var(--primary); }
+
+/* Community cards */
+.community-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+@media (max-width: 960px) { .community-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .community-grid { grid-template-columns: 1fr; } }
+.community-card { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 24px; transition: all 0.2s; display: flex; flex-direction: column; gap: 16px; }
+.community-card:hover { background: var(--surface-4); border-color: var(--primary); transform: translateY(-2px); }
+.community-head { display: flex; align-items: center; gap: 14px; }
+.community-avatar { width: 48px; height: 48px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-family: var(--font-display); font-weight: 800; font-size: 17px; flex-shrink: 0; }
+.community-name { font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.community-loc { font-size: 12px; color: var(--fg-3); display: flex; align-items: center; gap: 4px; }
+.community-tag { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-full); background: var(--surface-4); color: var(--fg-2); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; align-self: flex-start; }
+.community-desc { font-size: 14px; color: var(--fg-2); line-height: 1.5; flex: 1; }
+.community-stats { display: flex; gap: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+.community-stat-num { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--fg); line-height: 1; }
+.community-stat-lbl { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+/* Attestation table */
+.attestation-table { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); overflow: hidden; }
+.table-row { display: grid; grid-template-columns: 90px 1.5fr 1.5fr 1fr 0.8fr 80px; gap: 16px; padding: 18px 24px; align-items: center; border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.table-row:last-child { border-bottom: 0; }
+.table-row:not(.header):hover { background: var(--surface-4); }
+.table-row.header { background: transparent; padding: 14px 24px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); font-weight: 700; }
+@media (max-width: 900px) { .table-row { grid-template-columns: 1fr 1fr; gap: 8px 16px; padding: 16px 20px; } .table-row.header { display: none; } .table-row > *:nth-child(n+3) { grid-column: 1 / -1; } }
+.cell-type { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-full); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+.cell-type.activity { color: var(--primary); background: var(--primary-soft); }
+.cell-type.governance { color: var(--secondary); background: var(--secondary-soft); }
+.cell-data { font-size: 14px; }
+.cell-data strong { display: block; font-weight: 700; color: var(--fg); }
+.cell-data span { font-size: 12px; color: var(--fg-3); }
+.cell-hash { font-family: var(--font-mono); font-size: 12px; color: var(--fg-3); }
+.cell-time { font-size: 12px; color: var(--fg-3); }
+.cell-link { color: var(--primary); font-size: 13px; font-weight: 700; text-align: right; }
+
+/* Schema categories */
+.schema-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+@media (max-width: 960px) { .schema-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .schema-grid { grid-template-columns: 1fr; } }
+.schema-card { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 24px; transition: all 0.2s; }
+.schema-card:hover { background: var(--surface-4); border-color: var(--primary); }
+.schema-icon { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+.schema-name { font-family: var(--font-display); font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.schema-desc { font-size: 13px; color: var(--fg-2); line-height: 1.5; margin-bottom: 16px; }
+.schema-count { font-family: var(--font-mono); font-size: 12px; color: var(--fg-3); }
+
+/* CTA */
+.cta-section { padding: 96px 0; }
+.cta-card { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); border: 1px solid var(--border); border-radius: var(--radius-3xl); padding: 80px 64px; text-align: center; position: relative; overflow: hidden; }
+@media (max-width: 768px) { .cta-card { padding: 48px 24px; } }
+.cta-card::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.cta-card h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.1; margin-bottom: 20px; letter-spacing: -0.02em; position: relative; }
+.cta-card p { color: var(--fg-2); font-size: 1.0625rem; max-width: 560px; margin: 0 auto 32px; line-height: 1.55; position: relative; }
+.cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+/* Footer */
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="../index.html" class="logo">
+      <span class="logo-mark">P</span>
+      <span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span>
+    </a>
+    <nav class="nav">
+      <a href="01-home.html" class="active">Home</a>
+      <a href="02-communities.html">Communities</a>
+      <a href="05-stats.html">Stats</a>
+      <a href="06-schemas.html">Schemas</a>
+      <a href="07-about.html">About</a>
+    </nav>
+    <div class="cta">
+      <a href="08-contact.html" class="btn btn-secondary btn-sm">Contact</a>
+      <a href="02-communities.html" class="btn btn-primary btn-sm">Launch app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot"></span>On-chain attestations · Base mainnet</span>
+        <h1>Coordination infrastructure for <span class="accent">grassroots communities.</span></h1>
+        <p class="hero-sub">Prueba is an open protocol for communities to record that they gathered, decided, and acted — verifiable on EAS, captured via WhatsApp, and free of wallet gatekeeping. Built for the people who already do the work.</p>
+        <div class="hero-actions">
+          <a href="02-communities.html" class="btn btn-primary btn-lg">Explore communities</a>
+          <a href="07-about.html" class="btn btn-secondary btn-lg">How it works</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg class="network-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="nodeGlow"><stop offset="0%" stop-color="#2AA0F6" stop-opacity="0.4"/><stop offset="100%" stop-color="#2AA0F6" stop-opacity="0"/></radialGradient>
+          </defs>
+          <line class="link" x1="200" y1="200" x2="80" y2="100"/>
+          <line class="link" x1="200" y1="200" x2="320" y2="80"/>
+          <line class="link active" x1="200" y1="200" x2="340" y2="220"/>
+          <line class="link" x1="200" y1="200" x2="100" y2="280"/>
+          <line class="link active" x1="200" y1="200" x2="280" y2="340"/>
+          <line class="link" x1="200" y1="200" x2="60" y2="200"/>
+          <line class="link" x1="80" y1="100" x2="60" y2="200"/>
+          <line class="link" x1="320" y1="80" x2="340" y2="220"/>
+          <line class="link" x1="100" y1="280" x2="280" y2="340"/>
+          <line class="link active" x1="80" y1="100" x2="320" y2="80"/>
+          <circle cx="200" cy="200" r="40" fill="url(#nodeGlow)"/>
+          <circle class="node active" cx="200" cy="200" r="24"/>
+          <circle class="node" cx="80" cy="100" r="14"/>
+          <circle class="node" cx="320" cy="80" r="14"/>
+          <circle class="node active" cx="340" cy="220" r="16"/>
+          <circle class="node" cx="100" cy="280" r="14"/>
+          <circle class="node active" cx="280" cy="340" r="16"/>
+          <circle class="node" cx="60" cy="200" r="12"/>
+          <text class="label active" x="200" y="205" text-anchor="middle">Sarreya</text>
+          <text class="label" x="80" y="85" text-anchor="middle">Hoops</text>
+          <text class="label" x="320" y="65" text-anchor="middle">Cairo</text>
+          <text class="label active" x="340" y="245" text-anchor="middle">Lagos</text>
+          <text class="label" x="100" y="305" text-anchor="middle">Bogotá</text>
+          <text class="label active" x="280" y="365" text-anchor="middle">Nairobi</text>
+          <text class="label" x="60" y="225" text-anchor="middle">Mumbai</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-bar">
+    <div class="container">
+      <div class="stats-grid">
+        <div>
+          <div class="stat-num">142</div>
+          <div class="stat-label">Attestations</div>
+          <div class="stat-sub">+18 this week</div>
+        </div>
+        <div>
+          <div class="stat-num"><span class="accent">12</span></div>
+          <div class="stat-label">Communities</div>
+          <div class="stat-sub">9 countries</div>
+        </div>
+        <div>
+          <div class="stat-num">8</div>
+          <div class="stat-label">Schemas</div>
+          <div class="stat-sub">Activity · Governance</div>
+        </div>
+        <div>
+          <div class="stat-num">2,847</div>
+          <div class="stat-label">Participants</div>
+          <div class="stat-sub">Across all attestations</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">How Prueba works</div>
+        <h2>Three steps from a WhatsApp message to a verifiable record.</h2>
+        <p>No wallets for the community. No crypto literacy required. The protocol abstracts the chain so the people doing the work can keep doing it — and the people funding it can finally see it.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg></div>
+          <div class="step-num">01</div>
+          <h3>Define the schema</h3>
+          <p>Communities pick from the open schema registry — activity, governance, certification, attendance — or register a new one. Each schema is an EAS contract with explicit fields.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <div class="step-num">02</div>
+          <h3>Record in plain language</h3>
+          <p>The community WhatsApp bot listens. "23 girls, 90 min, football at Banadir" becomes a structured activity attestation — confirmed, signed, pinned to IPFS, and written to Base.</p>
+        </div>
+        <div class="step">
+          <div class="step-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+          <div class="step-num">03</div>
+          <h3>Discover & verify</h3>
+          <p>Funders, DAOs, and partner communities browse the registry, drill into a community's profile, and read the on-chain evidence — without ever needing to hold a wallet themselves.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-head flex">
+        <div>
+          <div class="section-eyebrow">Featured communities</div>
+          <h2>The people already doing the work.</h2>
+        </div>
+        <a href="02-communities.html" class="btn btn-secondary btn-sm">View all 12 →</a>
+      </div>
+      <div class="community-grid">
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #2AA0F6, #F301F8);">SS</div>
+            <div>
+              <div class="community-name">Sarreya Sport</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Hargeisa, Somaliland</div>
+            </div>
+          </div>
+          <span class="community-tag">Football · Women</span>
+          <p class="community-desc">Women's football club recording practice sessions and team decisions on-chain to unlock sponsorship from international funders.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">23</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">412</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #4ade80, #2AA0F6);">HS</div>
+            <div>
+              <div class="community-name">Hoops Sagrado</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> San Juan Sacatepéquez, Guatemala</div>
+            </div>
+          </div>
+          <span class="community-tag">Basketball · Youth</span>
+          <p class="community-desc">Court usage data captured to prove activity for a second-court funding application. Spanish-language bot in active use.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">17</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">284</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #F301F8, #5A6DED);">RC</div>
+            <div>
+              <div class="community-name">Repair Cafe London</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> London, United Kingdom</div>
+            </div>
+          </div>
+          <span class="community-tag">Repair · Mutual aid</span>
+          <p class="community-desc">Monthly repair sessions and grant-reporting data. Eight sessions attested for the 2026 council grant cycle.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">8</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">147</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #f59e0b, #2AA0F6);">LR</div>
+            <div>
+              <div class="community-name">Lagos Runners</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Lagos, Nigeria</div>
+            </div>
+          </div>
+          <span class="community-tag">Running · Community</span>
+          <p class="community-desc">Saturday morning long runs and weekly intervals. Tracking participation to bid for a permanent training facility.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">14</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">198</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #5A6DED, #2AA0F6);">NT</div>
+            <div>
+              <div class="community-name">Nairobi Triathlon Trust</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Nairobi, Kenya</div>
+            </div>
+          </div>
+          <span class="community-tag">Triathlon · Coaching</span>
+          <p class="community-desc">Karura Forest swim-run-bike sessions. Coach endorsements track athlete progression across swim, bike, and run disciplines.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">9</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">112</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+        <a class="community-card" href="03-community-detail.html">
+          <div class="community-head">
+            <div class="community-avatar" style="background: linear-gradient(135deg, #4ade80, #F301F8);">BF</div>
+            <div>
+              <div class="community-name">Bogotá Fútbol por la Paz</div>
+              <div class="community-loc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Bogotá, Colombia</div>
+            </div>
+          </div>
+          <span class="community-tag">Football · Peace-building</span>
+          <p class="community-desc">Twelve attested sessions across Suba and Ciudad Bolívar. Match results and attendance feed the municipality's peace-building index.</p>
+          <div class="community-stats">
+            <div><div class="community-stat-num">12</div><div class="community-stat-lbl">Sessions</div></div>
+            <div><div class="community-stat-num">226</div><div class="community-stat-lbl">Participants</div></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head flex">
+        <div>
+          <div class="section-eyebrow">Recent attestations</div>
+          <h2>What just happened on-chain.</h2>
+        </div>
+        <a href="05-stats.html" class="btn btn-secondary btn-sm">View full stream →</a>
+      </div>
+      <div class="attestation-table">
+        <div class="table-row header">
+          <div>Type</div><div>Community</div><div>Detail</div><div>UID</div><div>Time</div><div></div>
+        </div>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Sarreya Sport</strong><span>Banadir Stadium</span></div>
+          <div class="cell-data">Football · 23 participants · 90 min</div>
+          <div class="cell-hash">0x9a3f…8e2d</div>
+          <div class="cell-time">2h ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Hoops Sagrado</strong><span>San Juan Sacatepéquez</span></div>
+          <div class="cell-data">Basketball · 12 participants · 60 min</div>
+          <div class="cell-hash">0x4b8c…1f9a</div>
+          <div class="cell-time">4h ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type governance">Governance</span></div>
+          <div class="cell-data"><strong>Repair Cafe London</strong><span>Monthly meeting</span></div>
+          <div class="cell-data">Approved 7–1 · Tool budget Q3</div>
+          <div class="cell-hash">0x1d2e…3c7b</div>
+          <div class="cell-time">6h ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Lagos Runners</strong><span>Lagos Marina</span></div>
+          <div class="cell-data">Running · 18 participants · 75 min</div>
+          <div class="cell-hash">0x6a5f…9e2c</div>
+          <div class="cell-time">8h ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Nairobi Triathlon Trust</strong><span>Karura Forest</span></div>
+          <div class="cell-data">Triathlon · 8 participants · 120 min</div>
+          <div class="cell-hash">0x2c3b…4d8e</div>
+          <div class="cell-time">12h ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type governance">Governance</span></div>
+          <div class="cell-data"><strong>Sarreya Sport</strong><span>Team captains vote</span></div>
+          <div class="cell-data">Approved 9–2 · Saturday practice time</div>
+          <div class="cell-hash">0x8e7d…2a1f</div>
+          <div class="cell-time">1d ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Co-op Basket Manila</strong><span>Manila Court 4</span></div>
+          <div class="cell-data">Basketball · 15 participants · 90 min</div>
+          <div class="cell-hash">0x3f4a…6b9c</div>
+          <div class="cell-time">1d ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+        <a class="table-row" href="04-attestation-detail.html">
+          <div><span class="cell-type activity">Activity</span></div>
+          <div class="cell-data"><strong>Bogotá Fútbol por la Paz</strong><span>Suba Park</span></div>
+          <div class="cell-data">Football · 22 participants · 100 min</div>
+          <div class="cell-hash">0x5d8e…7c3a</div>
+          <div class="cell-time">2d ago</div>
+          <div class="cell-link">View →</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-eyebrow">Schema registry</div>
+        <h2>Open schemas, registered on EAS.</h2>
+        <p>Every attestation the protocol produces conforms to one of these schemas. Anyone can register a new one — they're public, versioned, and forever verifiable on Base.</p>
+      </div>
+      <div class="schema-grid">
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div class="schema-name">Community Activity</div>
+          <p class="schema-desc">Records a session — who, what, where, how many, how long, with optional evidence.</p>
+          <div class="schema-count">87 attestations · 4 fields</div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-icon" style="background: var(--secondary-soft); color: var(--secondary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+          <div class="schema-name">Governance Decision</div>
+          <p class="schema-desc">A community decision — proposal text, outcome, votes, and the participants who voted.</p>
+          <div class="schema-count">31 attestations · 4 fields</div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-icon" style="background: rgba(74,222,128,0.12); color: var(--success);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7L9 18l-5-5"/></svg></div>
+          <div class="schema-name">Member Endorsement</div>
+          <p class="schema-desc">One member vouches for another. Used to build reputation without a wallet.</p>
+          <div class="schema-count">14 attestations · 3 fields</div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-icon" style="background: rgba(90,109,237,0.12); color: var(--glow);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg></div>
+          <div class="schema-name">Coach Certification</div>
+          <p class="schema-desc">Coach issues a skill-level certification to an athlete. Discipline, level, valid-until.</p>
+          <div class="schema-count">10 attestations · 4 fields</div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>Run Prueba in your community.</h2>
+        <p>Spin up the WhatsApp bot, register your community, and start recording sessions and decisions. No tokens, no treasury, no wallet — just the work, made verifiable.</p>
+        <div class="cta-actions">
+          <a href="08-contact.html" class="btn btn-primary btn-lg">Get in touch</a>
+          <a href="07-about.html" class="btn btn-secondary btn-lg">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul><li><a href="01-home.html">Home</a></li><li><a href="02-communities.html">Communities</a></li><li><a href="05-stats.html">Stats</a></li><li><a href="06-schemas.html">Schemas</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul><li><a href="07-about.html">About</a></li><li><a href="07-about.html">Docs</a></li><li><a href="07-about.html">GitHub</a></li><li><a href="06-schemas.html">API</a></li></ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul><li><a href="08-contact.html">Contact</a></li><li><a href="08-contact.html">Telegram</a></li><li><a href="08-contact.html">Discord</a></li><li><a href="08-contact.html">Farcaster</a></li></ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

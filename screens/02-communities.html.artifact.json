@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "kind": "html",
+  "title": "screens/02-communities.html",
+  "entry": "screens/02-communities.html",
+  "renderer": "html",
+  "status": "complete",
+  "exports": [
+    "html",
+    "pdf",
+    "zip"
+  ],
+  "createdAt": "2026-07-01T14:56:02.468Z",
+  "updatedAt": "2026-07-01T14:56:02.468Z",
+  "metadata": {
+    "inferred": true,
+    "reconciled": true
+  }
+}

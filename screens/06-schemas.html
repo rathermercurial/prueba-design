@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Schema registry — Prueba Protocol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111; --surface: #1a1a1a; --surface-2: #171717; --surface-3: #111827; --surface-4: #1f2937;
+  --fg: #ffffff; --fg-2: rgba(255,255,255,0.7); --fg-3: rgba(255,255,255,0.5); --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08); --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6; --primary-text: #242424; --primary-soft: rgba(42,160,246,0.12);
+  --secondary: #F301F8; --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED; --success: #4ade80;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-2xl: 32px; --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-3); margin-bottom: 24px; }
+.breadcrumb a { color: var(--fg-3); transition: color 0.15s; }
+.breadcrumb a:hover { color: var(--fg); }
+.breadcrumb .sep { color: var(--fg-4); }
+
+.page-header { padding: 48px 0 32px; position: relative; }
+.page-header::before { content: ''; position: absolute; top: 0; right: 0; width: 500px; height: 500px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.page-header h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 12px; position: relative; }
+.page-header p { color: var(--fg-2); font-size: 1.0625rem; max-width: 640px; position: relative; }
+
+.filter-bar { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 24px 0; position: sticky; top: 72px; z-index: 50; backdrop-filter: blur(8px); }
+.filter-row { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.search-input { flex: 1; min-width: 240px; display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 44px; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-full); transition: border-color 0.15s; }
+.search-input:focus-within { border-color: var(--primary); }
+.search-input svg { color: var(--fg-3); }
+.search-input input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--fg); font-family: var(--font-body); font-size: 14px; }
+.filter-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.filter-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: var(--radius-full); background: var(--surface-3); color: var(--fg-2); font-family: var(--font-body); font-size: 13px; font-weight: 700; cursor: pointer; border: 0; transition: all 0.15s; }
+.filter-pill:hover { background: var(--surface-4); color: var(--fg); }
+.filter-pill.active { background: var(--primary); color: var(--primary-text); }
+.filter-pill .count { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+
+.schema-section { padding: 48px 0 32px; }
+.featured-schema { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); border: 1px solid var(--primary); border-radius: var(--radius-2xl); padding: 40px; margin-bottom: 48px; position: relative; overflow: hidden; }
+.featured-schema::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.featured-inner { position: relative; display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; align-items: start; }
+@media (max-width: 960px) { .featured-inner { grid-template-columns: 1fr; gap: 32px; } }
+.featured-eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 16px; }
+.featured-schema h2 { font-size: clamp(1.75rem, 3vw, 2.25rem); margin-bottom: 12px; }
+.featured-desc { color: var(--fg-2); margin-bottom: 20px; line-height: 1.6; }
+.featured-meta { display: flex; flex-direction: column; gap: 12px; }
+.featured-meta-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+.featured-meta-key { color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; min-width: 100px; font-size: 11px; }
+.featured-meta-val { color: var(--fg); font-family: var(--font-mono); }
+
+.code-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-2); overflow-x: auto; line-height: 1.6; margin-bottom: 20px; }
+.code-key { color: var(--primary); }
+.code-type { color: var(--secondary); }
+.code-comment { color: var(--fg-4); font-style: italic; }
+
+.field-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.field-table th, .field-table td { padding: 10px 12px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+.field-table th { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.field-table td { color: var(--fg-2); }
+.field-table td.mono { font-family: var(--font-mono); font-size: 12px; color: var(--primary); }
+
+.schema-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+@media (max-width: 720px) { .schema-grid { grid-template-columns: 1fr; } }
+.schema-card { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 24px; transition: all 0.2s; display: flex; flex-direction: column; gap: 14px; }
+.schema-card:hover { background: var(--surface-4); border-color: var(--primary); transform: translateY(-2px); }
+.schema-head { display: flex; align-items: start; gap: 14px; }
+.schema-icon { width: 44px; height: 44px; border-radius: var(--radius-md); background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.schema-icon.gov { background: var(--secondary-soft); color: var(--secondary); }
+.schema-icon.success { background: rgba(74,222,128,0.12); color: var(--success); }
+.schema-icon.glow { background: rgba(90,109,237,0.12); color: var(--glow); }
+.schema-name { font-family: var(--font-display); font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+.schema-version { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); }
+.schema-desc { font-size: 13px; color: var(--fg-2); line-height: 1.5; flex: 1; }
+.schema-stats { display: flex; gap: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
+.schema-stat-num { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--fg); line-height: 1; }
+.schema-stat-lbl { font-size: 10px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 2px; }
+
+.cta-section { padding: 80px 0 32px; }
+.cta-card { background: linear-gradient(135deg, var(--surface-3), var(--surface-2)); border: 1px solid var(--border); border-radius: var(--radius-3xl); padding: 64px; text-align: center; position: relative; overflow: hidden; }
+@media (max-width: 768px) { .cta-card { padding: 48px 24px; } }
+.cta-card::before { content: ''; position: absolute; top: -100px; left: 50%; transform: translateX(-50%); width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.cta-card h2 { font-size: clamp(1.75rem, 3.5vw, 2.5rem); line-height: 1.1; margin-bottom: 16px; letter-spacing: -0.02em; position: relative; }
+.cta-card p { color: var(--fg-2); font-size: 1.0625rem; max-width: 560px; margin: 0 auto 28px; line-height: 1.55; position: relative; }
+.cta-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; margin-top: 64px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="../index.html" class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></a>
+    <nav class="nav"><a href="01-home.html">Home</a><a href="02-communities.html">Communities</a><a href="05-stats.html">Stats</a><a href="06-schemas.html" class="active">Schemas</a><a href="07-about.html">About</a></nav>
+    <div class="cta"><a href="08-contact.html" class="btn btn-secondary btn-sm">Contact</a><a href="07-about.html" class="btn btn-primary btn-sm">Docs</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb"><a href="../index.html">Home</a><span class="sep">/</span><span>Schema registry</span></nav>
+      <h1>Schema registry</h1>
+      <p>Every EAS schema the PRUEBA protocol supports. Each schema is a typed contract deployed to Base mainnet — public, versioned, and forever verifiable. Communities can register a new schema if theirs isn't here.</p>
+    </div>
+  </section>
+
+  <section class="filter-bar">
+    <div class="container">
+      <div class="filter-row">
+        <div class="search-input">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="text" placeholder="Search schemas by name, UID, or field…">
+        </div>
+      </div>
+      <div class="filter-pills">
+        <button class="filter-pill active">All <span class="count">8</span></button>
+        <button class="filter-pill">Activity <span class="count">2</span></button>
+        <button class="filter-pill">Governance <span class="count">1</span></button>
+        <button class="filter-pill">Membership <span class="count">2</span></button>
+        <button class="filter-pill">Coaching <span class="count">1</span></button>
+        <button class="filter-pill">Funding <span class="count">1</span></button>
+        <button class="filter-pill">Impact <span class="count">1</span></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="schema-section">
+    <div class="container">
+      <div class="featured-schema">
+        <div class="featured-inner">
+          <div>
+            <span class="featured-eyebrow">Featured schema · most attested</span>
+            <h2>Community Activity</h2>
+            <p class="featured-desc">Records that a community session happened — the foundational schema of the protocol. Used by every active community. Off-chain metadata is pinned to IPFS with the structured payload.</p>
+            <div class="featured-meta">
+              <div class="featured-meta-row"><span class="featured-meta-key">UID</span><span class="featured-meta-val">0xab12cd34ef567890a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2f7</span></div>
+              <div class="featured-meta-row"><span class="featured-meta-key">Version</span><span class="featured-meta-val">v1</span></div>
+              <div class="featured-meta-row"><span class="featured-meta-key">Chain</span><span class="featured-meta-val">Base mainnet (8453)</span></div>
+              <div class="featured-meta-row"><span class="featured-meta-key">Attestations</span><span class="featured-meta-val">87 · across 11 communities</span></div>
+              <div class="featured-meta-row"><span class="featured-meta-key">Resolver</span><span class="featured-meta-val">0x8a3c…f4b9</span></div>
+              <div class="featured-meta-row"><span class="featured-meta-key">Registered</span><span class="featured-meta-val">2026-03-12 by sarreya-bot</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="code-block"><span class="code-comment">// Schema A · Community Activity</span>
+<span class="code-key">bytes32</span>  entityId      <span class="code-comment">// community identifier</span>
+<span class="code-key">bytes32</span>  activityRef   <span class="code-comment">// IPFS CID for metadata</span>
+<span class="code-key">uint64</span>   timestamp     <span class="code-comment">// session timestamp</span>
+<span class="code-key">address</span>  attestedBy    <span class="code-comment">// bot / multisig signer</span></div>
+            <table class="field-table">
+              <thead><tr><th>Field</th><th>Type</th><th>Required</th></tr></thead>
+              <tbody>
+                <tr><td>entityId</td><td class="mono">bytes32</td><td>yes</td></tr>
+                <tr><td>activityRef</td><td class="mono">bytes32</td><td>yes</td></tr>
+                <tr><td>timestamp</td><td class="mono">uint64</td><td>yes</td></tr>
+                <tr><td>attestedBy</td><td class="mono">address</td><td>yes</td></tr>
+              </tbody>
+            </table>
+            <div style="display: flex; gap: 8px; margin-top: 20px;">
+              <a href="https://base.easscan.org/schema/view/0xab12cd34ef567890a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2f7" class="btn btn-secondary btn-sm">View on EAS Scan ↗</a>
+              <a href="07-about.html" class="btn btn-ghost btn-sm" style="color: var(--fg-2);">Integration guide →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 style="font-size: 1.25rem; margin-bottom: 20px;">All schemas <span style="color:var(--fg-3);font-weight:500;font-size:13px;margin-left:8px;">8 registered</span></h2>
+      <div class="schema-grid">
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+            <div>
+              <div class="schema-name">Community Activity</div>
+              <div class="schema-version">v1 · 0xab12…f7</div>
+            </div>
+          </div>
+          <p class="schema-desc">Records a session — facility, location, type, date, duration, participants, notes, evidence.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">87</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">4</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">11</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon gov"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div>
+              <div class="schema-name">Governance Decision</div>
+              <div class="schema-version">v1 · 0xcd34…a9</div>
+            </div>
+          </div>
+          <p class="schema-desc">A community decision — proposal text, outcome (approved/rejected/deferred), votes for/against, participants.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">31</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">4</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">7</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon success"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7L9 18l-5-5"/></svg></div>
+            <div>
+              <div class="schema-name">Member Endorsement</div>
+              <div class="schema-version">v1 · 0xef56…b1</div>
+            </div>
+          </div>
+          <p class="schema-desc">One member vouches for another. Builds portable reputation without requiring wallets from the recipient.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">14</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">3</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">4</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon glow"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+            <div>
+              <div class="schema-name">Coach Certification</div>
+              <div class="schema-version">v1 · 0x1234…c3</div>
+            </div>
+          </div>
+          <p class="schema-desc">Coach issues a skill-level certification to an athlete. Discipline, level, valid-until.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">10</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">4</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">2</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg></div>
+            <div>
+              <div class="schema-name">Equipment Receipt</div>
+              <div class="schema-version">v1 · 0x5678…d5</div>
+            </div>
+          </div>
+          <p class="schema-desc">Receipt for gear or funding received by a community. Used for grant reporting and impact auditing.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">6</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">5</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">3</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+            <div>
+              <div class="schema-name">Volunteer Hours</div>
+              <div class="schema-version">v1 · 0x9abc…e7</div>
+            </div>
+          </div>
+          <p class="schema-desc">A volunteer logs hours contributed to a community initiative. Aggregable for funding reports.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">5</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">3</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">2</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg></div>
+            <div>
+              <div class="schema-name">Event Attendance</div>
+              <div class="schema-version">v1 · 0xdef0…f9</div>
+            </div>
+          </div>
+          <p class="schema-desc">Records attendance at a community event — one attestation per attendee, with check-in time and event ref.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">4</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">3</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">1</div><div class="schema-stat-lbl">Community</div></div>
+          </div>
+        </a>
+        <a class="schema-card" href="06-schemas.html">
+          <div class="schema-head">
+            <div class="schema-icon" style="background: rgba(245,158,11,0.12); color: #f59e0b;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/></svg></div>
+            <div>
+              <div class="schema-name">Impact Statement</div>
+              <div class="schema-version">v1 · 0x1111…a2</div>
+            </div>
+          </div>
+          <p class="schema-desc">A community's claim of social impact, with measurable outcome data and reporting period.</p>
+          <div class="schema-stats">
+            <div><div class="schema-stat-num">3</div><div class="schema-stat-lbl">Attestations</div></div>
+            <div><div class="schema-stat-num">5</div><div class="schema-stat-lbl">Fields</div></div>
+            <div><div class="schema-stat-num">2</div><div class="schema-stat-lbl">Communities</div></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-card">
+        <h2>Don't see your schema?</h2>
+        <p>Any community can register a new EAS schema through the PRUEBA registry. Define your fields, propose the metadata standard, and onboard your first attestations — all without touching the protocol core.</p>
+        <div class="cta-actions">
+          <a href="07-about.html" class="btn btn-primary">Schema authoring guide</a>
+          <a href="08-contact.html" class="btn btn-secondary">Propose a schema</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="01-home.html">Home</a></li><li><a href="02-communities.html">Communities</a></li><li><a href="05-stats.html">Stats</a></li><li><a href="06-schemas.html">Schemas</a></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><a href="07-about.html">About</a></li><li><a href="07-about.html">Docs</a></li><li><a href="07-about.html">GitHub</a></li><li><a href="06-schemas.html">API</a></li></ul></div>
+      <div class="footer-col"><h4>Connect</h4><ul><li><a href="08-contact.html">Contact</a></li><li><a href="08-contact.html">Telegram</a></li><li><a href="08-contact.html">Discord</a></li><li><a href="08-contact.html">Farcaster</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Attestation 0x9a3f…8e2d — Prueba Protocol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111; --surface: #1a1a1a; --surface-2: #171717; --surface-3: #111827; --surface-4: #1f2937;
+  --fg: #ffffff; --fg-2: rgba(255,255,255,0.7); --fg-3: rgba(255,255,255,0.5); --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08); --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6; --primary-text: #242424; --primary-soft: rgba(42,160,246,0.12);
+  --secondary: #F301F8; --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED; --success: #4ade80;
+  --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-2xl: 32px; --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; }
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-ghost { background: transparent; color: var(--fg-2); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+
+.breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-3); margin-bottom: 24px; flex-wrap: wrap; }
+.breadcrumb a { color: var(--fg-3); transition: color 0.15s; }
+.breadcrumb a:hover { color: var(--fg); }
+.breadcrumb .sep { color: var(--fg-4); }
+.breadcrumb .hash { color: var(--fg-2); font-family: var(--font-mono); }
+
+.page-header { padding: 40px 0 32px; }
+.attest-hero { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; position: relative; overflow: hidden; }
+.attest-hero::before { content: ''; position: absolute; top: -100px; right: -100px; width: 400px; height: 400px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.attest-hero-inner { position: relative; z-index: 1; display: flex; align-items: start; gap: 20px; flex-wrap: wrap; }
+.attest-icon { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--primary-soft); border: 1px solid rgba(42,160,246,0.2); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; }
+.attest-icon.governance { background: var(--secondary-soft); border-color: rgba(243,1,248,0.2); color: var(--secondary); }
+.attest-title { flex: 1; min-width: 240px; }
+.attest-type { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+.attest-type.governance { background: var(--secondary-soft); color: var(--secondary); }
+.attest-title h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; line-height: 1.15; margin-bottom: 8px; letter-spacing: -0.02em; }
+.attest-subtitle { font-size: 14px; color: var(--fg-2); }
+.attest-uid { font-family: var(--font-mono); font-size: 13px; color: var(--primary); background: var(--primary-soft); padding: 4px 10px; border-radius: var(--radius-md); display: inline-block; margin-top: 12px; }
+.attest-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: var(--radius-full); font-size: 12px; font-weight: 700; }
+.status-pill.success { background: rgba(74,222,128,0.12); color: var(--success); }
+.status-pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor; }
+
+.attest-section { padding: 32px 0; }
+.attest-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; }
+@media (max-width: 960px) { .attest-grid { grid-template-columns: 1fr; } }
+.panel { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 28px; }
+.panel-title { font-family: var(--font-display); font-size: 1.0625rem; font-weight: 700; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.panel-title .badge { font-family: var(--font-mono); font-size: 11px; color: var(--fg-3); font-weight: 500; }
+
+.kv-list { display: flex; flex-direction: column; gap: 0; }
+.kv-row { display: grid; grid-template-columns: 160px 1fr; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: start; }
+.kv-row:last-child { border-bottom: 0; }
+.kv-key { font-size: 12px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.kv-val { font-size: 14px; color: var(--fg); word-break: break-word; }
+.kv-val.mono { font-family: var(--font-mono); font-size: 13px; color: var(--fg-2); }
+.kv-val code { background: var(--surface-4); padding: 2px 8px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 12px; }
+
+.json-block { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; font-family: var(--font-mono); font-size: 12px; color: var(--fg-2); overflow-x: auto; line-height: 1.6; }
+.json-key { color: var(--primary); }
+.json-str { color: var(--success); }
+.json-num { color: var(--secondary); }
+.json-punc { color: var(--fg-4); }
+
+.chain-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.chain-row:last-child { border-bottom: 0; }
+.chain-actor { flex: 1; }
+.chain-actor-label { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 4px; }
+.chain-actor-val { font-size: 13px; font-family: var(--font-mono); color: var(--fg); }
+.chain-arrow { color: var(--fg-4); }
+
+.ref-card { display: flex; align-items: center; gap: 14px; padding: 16px; background: var(--surface-4); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 12px; transition: border-color 0.15s; }
+.ref-card:hover { border-color: var(--primary); }
+.ref-icon { width: 40px; height: 40px; border-radius: var(--radius-md); background: var(--surface-3); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0; }
+.ref-content { flex: 1; min-width: 0; }
+.ref-label { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; margin-bottom: 2px; }
+.ref-val { font-family: var(--font-mono); font-size: 12px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; }
+.ref-link { color: var(--primary); font-size: 13px; font-weight: 700; }
+
+.related-list { display: flex; flex-direction: column; gap: 0; }
+.related-row { display: grid; grid-template-columns: 1fr 1fr 1fr 80px; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--border); align-items: center; }
+.related-row:last-child { border-bottom: 0; }
+.related-row:hover { background: var(--surface-4); }
+.related-type { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+.related-data { font-size: 13px; }
+.related-data strong { display: block; }
+.related-data span { font-size: 11px; color: var(--fg-3); }
+.related-time { font-size: 12px; color: var(--fg-3); }
+.related-link { color: var(--primary); font-size: 13px; font-weight: 700; text-align: right; }
+
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; margin-top: 80px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="../index.html" class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></a>
+    <nav class="nav"><a href="01-home.html">Home</a><a href="02-communities.html">Communities</a><a href="05-stats.html">Stats</a><a href="06-schemas.html" class="active">Schemas</a><a href="07-about.html">About</a></nav>
+    <div class="cta"><a href="08-contact.html" class="btn btn-secondary btn-sm">Contact</a><a href="02-communities.html" class="btn btn-primary btn-sm">All communities</a></div>
+  </div>
+</header>
+
+<main>
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a href="../index.html">Home</a><span class="sep">/</span>
+        <a href="05-stats.html">Attestations</a><span class="sep">/</span>
+        <span class="hash">0x9a3f…8e2d</span>
+      </nav>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="attest-hero">
+        <div class="attest-hero-inner">
+          <div class="attest-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="attest-title">
+            <span class="attest-type">Activity attestation</span>
+            <h1>Football practice — Banadir Stadium</h1>
+            <div class="attest-subtitle">Sarreya Sport · Hargeisa, Somaliland · 2h ago</div>
+            <div class="attest-uid">UID: 0x9a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e2d</div>
+          </div>
+          <div class="attest-actions">
+            <span class="status-pill success">On-chain confirmed</span>
+            <a href="https://base.easscan.org/attestation/view/0x9a3f8b2c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e2d" class="btn btn-secondary btn-sm">View on EAS ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="attest-section">
+    <div class="container">
+      <div class="attest-grid">
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">Decoded payload <span class="badge">Schema A · prueba-activity-v1</span></h2>
+            <div class="kv-list">
+              <div class="kv-row"><div class="kv-key">Facility</div><div class="kv-val">Banadir Stadium</div></div>
+              <div class="kv-row"><div class="kv-key">Location</div><div class="kv-val">Hargeisa, Somaliland · 9.5616° N, 44.0650° E</div></div>
+              <div class="kv-row"><div class="kv-key">Activity type</div><div class="kv-val">Football</div></div>
+              <div class="kv-row"><div class="kv-key">Session date</div><div class="kv-val">2026-06-28 · 17:00 EAT</div></div>
+              <div class="kv-row"><div class="kv-key">Duration</div><div class="kv-val">90 minutes</div></div>
+              <div class="kv-row"><div class="kv-key">Participants</div><div class="kv-val">23 <span style="color:var(--fg-3);font-size:12px;">(18 players · 5 staff)</span></div></div>
+              <div class="kv-row"><div class="kv-key">Notes</div><div class="kv-val">Regular Tuesday practice. Drills focused on ball control and set pieces. Light rain in the final 15 minutes — session completed indoors.</div></div>
+              <div class="kv-row"><div class="kv-key">Evidence</div><div class="kv-val"><a href="04-attestation-detail.html" style="color:var(--primary);">ipfs://bafy…3q2a</a> <span style="color:var(--fg-3);font-size:12px;">· 3 photos</span></div></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 24px;">
+            <h2 class="panel-title">IPFS metadata <span class="badge">off-chain payload</span></h2>
+            <div class="json-block"><span class="json-punc">{</span>
+  <span class="json-punc">"</span><span class="json-key">schema</span><span class="json-punc">"</span>: <span class="json-str">"prueba-activity-v1"</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">facilityName</span><span class="json-punc">"</span>: <span class="json-str">"Banadir Stadium"</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">facilityLocation</span><span class="json-punc">"</span>: <span class="json-str">"Hargeisa, Somaliland"</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">activityType</span><span class="json-punc">"</span>: <span class="json-str">"football"</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">sessionDate</span><span class="json-punc">"</span>: <span class="json-str">"2026-06-28T17:00:00+03:00"</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">durationMinutes</span><span class="json-punc">"</span>: <span class="json-num">90</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">participantCount</span><span class="json-punc">"</span>: <span class="json-num">23</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">notes</span><span class="json-punc">"</span>: <span class="json-str">"Drills focused on ball control and set pieces."</span><span class="json-punc">,</span>
+  <span class="json-punc">"</span><span class="json-key">evidence</span><span class="json-punc">"</span>: <span class="json-punc">[</span><span class="json-str">"bafy…3q2a"</span><span class="json-punc">,</span> <span class="json-str">"bafy…7h1e"</span><span class="json-punc">,</span> <span class="json-str">"bafy…9c4b"</span><span class="json-punc">]</span>
+<span class="json-punc">}</span></div>
+          </div>
+
+          <div class="panel" style="margin-top: 24px;">
+            <h2 class="panel-title">Related attestations <span class="badge">same community · last 14 days</span></h2>
+            <div class="related-list">
+              <a class="related-row" href="04-attestation-detail.html">
+                <div class="related-type">Activity</div>
+                <div class="related-data"><strong>Football practice</strong><span>21 participants · 90 min</span></div>
+                <div class="related-time">3d ago · 0x71bc…4e2a</div>
+                <div class="related-link">View →</div>
+              </a>
+              <a class="related-row" href="04-attestation-detail.html">
+                <div class="related-type">Governance</div>
+                <div class="related-data"><strong>Move Saturday practice to 3pm</strong><span>Approved 9–2</span></div>
+                <div class="related-time">1d ago · 0x8e7d…2a1f</div>
+                <div class="related-link">View →</div>
+              </a>
+              <a class="related-row" href="04-attestation-detail.html">
+                <div class="related-type">Activity</div>
+                <div class="related-data"><strong>Friendly vs Banadir Youth</strong><span>30 participants · 2–1 win</span></div>
+                <div class="related-time">5d ago · 0x3a2f…9c1b</div>
+                <div class="related-link">View →</div>
+              </a>
+              <a class="related-row" href="04-attestation-detail.html">
+                <div class="related-type">Governance</div>
+                <div class="related-data"><strong>Accept kit sponsorship from AIFS</strong><span>Approved unanimously</span></div>
+                <div class="related-time">7d ago · 0x5e8c…7a2d</div>
+                <div class="related-link">View →</div>
+              </a>
+              <a class="related-row" href="04-attestation-detail.html">
+                <div class="related-type">Activity</div>
+                <div class="related-data"><strong>Football practice</strong><span>19 participants · 75 min</span></div>
+                <div class="related-time">8d ago · 0xc4d1…6b8e</div>
+                <div class="related-link">View →</div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h2 class="panel-title">Issuer → Recipient</h2>
+            <div class="chain-row">
+              <div class="chain-actor">
+                <div class="chain-actor-label">Attested by</div>
+                <div class="chain-actor-val">0x73a2…b1d4</div>
+                <div style="font-size:12px;color:var(--fg-3);margin-top:2px;">sarreya-bot (OpenClaw)</div>
+              </div>
+              <div class="chain-arrow">→</div>
+              <div class="chain-actor">
+                <div class="chain-actor-label">Recipient</div>
+                <div class="chain-actor-val">sarreya-sport</div>
+                <div style="font-size:12px;color:var(--fg-3);margin-top:2px;">Entity ID</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 24px;">
+            <h2 class="panel-title">Schema reference</h2>
+            <a class="ref-card" href="06-schemas.html">
+              <div class="ref-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg></div>
+              <div class="ref-content">
+                <div class="ref-label">Schema UID</div>
+                <div class="ref-val">0xab12cd34ef56…78a90b1c2d3e4f5</div>
+              </div>
+              <div class="ref-link">→</div>
+            </a>
+            <div class="kv-list" style="margin-top: 16px;">
+              <div class="kv-row"><div class="kv-key">Name</div><div class="kv-val">Community Activity</div></div>
+              <div class="kv-row"><div class="kv-key">Version</div><div class="kv-val mono">v1</div></div>
+              <div class="kv-row"><div class="kv-key">Fields</div><div class="kv-val mono">bytes32, bytes32, uint64, address</div></div>
+              <div class="kv-row"><div class="kv-key">Chain</div><div class="kv-val mono">Base mainnet (8453)</div></div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top: 24px;">
+            <h2 class="panel-title">On-chain</h2>
+            <a class="ref-card" href="https://basescan.org/tx/0x8f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2">
+              <div class="ref-icon" style="color:var(--success);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+              <div class="ref-content">
+                <div class="ref-label">Transaction</div>
+                <div class="ref-val">0x8f2a3b…e1f2</div>
+              </div>
+              <div class="ref-link">↗</div>
+            </a>
+            <div class="kv-list" style="margin-top: 16px;">
+              <div class="kv-row"><div class="kv-key">Block</div><div class="kv-val mono">19,284,517</div></div>
+              <div class="kv-row"><div class="kv-key">Timestamp</div><div class="kv-val mono">2026-06-28 14:08:12 UTC</div></div>
+              <div class="kv-row"><div class="kv-key">Gas used</div><div class="kv-val mono">126,348</div></div>
+              <div class="kv-row"><div class="kv-key">Status</div><div class="kv-val"><span class="status-pill success">Confirmed</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo"><span class="logo-mark">P</span><span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span></div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col"><h4>Product</h4><ul><li><a href="01-home.html">Home</a></li><li><a href="02-communities.html">Communities</a></li><li><a href="05-stats.html">Stats</a></li><li><a href="06-schemas.html">Schemas</a></li></ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul><li><a href="07-about.html">About</a></li><li><a href="07-about.html">Docs</a></li><li><a href="07-about.html">GitHub</a></li><li><a href="06-schemas.html">API</a></li></ul></div>
+      <div class="footer-col"><h4>Connect</h4><ul><li><a href="08-contact.html">Contact</a></li><li><a href="08-contact.html">Telegram</a></li><li><a href="08-contact.html">Discord</a></li><li><a href="08-contact.html">Farcaster</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

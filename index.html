@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prueba Protocol — Redesign Proposal (AIFS-aligned)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg: #111111;
+  --surface: #1a1a1a;
+  --surface-2: #171717;
+  --surface-3: #111827;
+  --surface-4: #1f2937;
+  --fg: #ffffff;
+  --fg-2: rgba(255,255,255,0.7);
+  --fg-3: rgba(255,255,255,0.5);
+  --fg-4: rgba(255,255,255,0.3);
+  --border: rgba(255,255,255,0.08);
+  --border-2: rgba(255,255,255,0.15);
+  --primary: #2AA0F6;
+  --primary-text: #242424;
+  --primary-soft: rgba(42,160,246,0.12);
+  --secondary: #F301F8;
+  --secondary-soft: rgba(243,1,248,0.12);
+  --glow: #5A6DED;
+  --success: #4ade80;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-3xl: 48px;
+  --radius-full: 9999px;
+  --font-display: 'Red Hat Display', system-ui, sans-serif;
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; min-height: 100vh; }
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; display: block; }
+h1, h2, h3, h4, h5 { font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--fg); }
+
+.container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 768px) { .container { padding: 0 16px; } }
+
+/* Header */
+.header { position: sticky; top: 0; z-index: 100; background: rgba(17,17,17,0.8); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+.header-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+.logo { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 18px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: var(--primary-text); font-weight: 900; font-size: 16px; }
+.logo-text strong { color: var(--fg); }
+.logo-text span { color: var(--fg-3); font-weight: 500; margin-left: 4px; }
+.nav { display: flex; gap: 32px; }
+.nav a { color: var(--fg-2); font-size: 14px; font-weight: 500; transition: color 0.15s; }
+.nav a:hover, .nav a.active { color: var(--fg); }
+@media (max-width: 900px) { .nav { display: none; } }
+.cta { display: flex; gap: 12px; align-items: center; }
+@media (max-width: 640px) { .cta .btn:not(.btn-primary) { display: none; } }
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 24px; border-radius: var(--radius-full); font-family: var(--font-body); font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.15s; border: 0; text-decoration: none; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--primary); color: var(--primary-text); }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: transparent; color: var(--primary); border: 1px solid var(--primary); }
+.btn-secondary:hover { background: var(--primary); color: var(--primary-text); }
+.btn-ghost { background: transparent; color: var(--fg-2); }
+.btn-ghost:hover { color: var(--fg); }
+.btn-sm { padding: 8px 16px; font-size: 13px; }
+.btn-lg { padding: 16px 32px; font-size: 16px; }
+
+/* Hero */
+.hero { padding: 96px 0 80px; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; top: -200px; right: -200px; width: 600px; height: 600px; background: radial-gradient(circle, var(--secondary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero::after { content: ''; position: absolute; bottom: -300px; left: -200px; width: 700px; height: 700px; background: radial-gradient(circle, var(--primary-soft) 0%, transparent 70%); pointer-events: none; }
+.hero-inner { position: relative; z-index: 1; max-width: 900px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: var(--radius-full); background: var(--primary-soft); color: var(--primary); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 24px; }
+.eyebrow-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 8px var(--primary); }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-bottom: 24px; }
+.hero h1 .accent { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-sub { font-size: clamp(1.0625rem, 1.5vw, 1.25rem); color: var(--fg-2); max-width: 720px; line-height: 1.55; margin-bottom: 40px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Screens grid */
+.screens-section { padding: 64px 0 80px; }
+.section-header { margin-bottom: 48px; }
+.section-header h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); margin-bottom: 12px; }
+.section-header p { color: var(--fg-2); font-size: 1.0625rem; max-width: 720px; }
+.screens-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+@media (max-width: 1100px) { .screens-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .screens-grid { grid-template-columns: 1fr; } }
+.screen-card { display: flex; flex-direction: column; gap: 14px; padding: 24px; background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); transition: all 0.2s; text-decoration: none; min-height: 280px; }
+.screen-card:hover { background: var(--surface-4); border-color: var(--primary); transform: translateY(-2px); }
+.screen-card-num { font-family: var(--font-mono); font-size: 11px; color: var(--primary); font-weight: 500; letter-spacing: 0.05em; }
+.screen-card h3 { font-size: 1.375rem; margin-bottom: 4px; }
+.screen-card-sub { font-size: 12px; color: var(--fg-3); margin-bottom: 4px; }
+.screen-card p { color: var(--fg-2); font-size: 13px; line-height: 1.55; flex: 1; }
+.screen-card-link { color: var(--primary); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; }
+.screen-card-preview { height: 64px; background: var(--bg); border-radius: var(--radius-md); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; padding: 12px; gap: 6px; }
+.preview-bar { height: 6px; border-radius: 3px; flex: 1; }
+.preview-bar.primary { background: var(--primary); }
+.preview-bar.accent { background: var(--secondary); }
+.preview-bar.muted { background: var(--fg-4); }
+
+/* System section */
+.system-section { padding: 64px 0 80px; }
+.system-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; }
+@media (max-width: 768px) { .system-grid { grid-template-columns: 1fr; } }
+.system-block { background: var(--surface-3); border: 1px solid var(--border); border-radius: var(--radius-2xl); padding: 32px; }
+.system-block h3 { font-size: 1.125rem; margin-bottom: 20px; }
+.color-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--border); }
+.color-row:last-child { border-bottom: 0; }
+.color-swatch { width: 36px; height: 36px; border-radius: var(--radius-md); flex-shrink: 0; border: 1px solid var(--border-2); }
+.color-info { flex: 1; }
+.color-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; }
+.color-hex { font-family: var(--font-mono); font-size: 12px; color: var(--fg-3); margin-top: 2px; }
+.typo-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.typo-row:last-child { border-bottom: 0; }
+.typo-sample { flex: 1; }
+.typo-sample.display { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.1; color: var(--fg); }
+.typo-sample.body { font-family: var(--font-body); font-size: 14px; color: var(--fg-2); }
+.typo-sample.mono { font-family: var(--font-mono); font-size: 13px; color: var(--fg-2); }
+.typo-label { font-size: 11px; color: var(--fg-3); text-transform: uppercase; letter-spacing: 0.05em; min-width: 90px; font-weight: 700; }
+
+/* Footer */
+.footer { background: var(--surface); border-top: 1px solid var(--border); padding: 64px 0 32px; margin-top: 80px; }
+.footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+@media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+.footer-col h4 { font-family: var(--font-body); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-3); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { color: var(--fg-4); font-size: 14px; transition: color 0.15s; }
+.footer-col a:hover { color: var(--fg-2); }
+.footer-brand p { color: var(--fg-3); font-size: 14px; margin-top: 12px; line-height: 1.6; max-width: 320px; }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 1px solid var(--border); color: var(--fg-4); font-size: 13px; flex-wrap: wrap; gap: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container header-inner">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">P</span>
+      <span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span>
+    </a>
+    <nav class="nav">
+      <a href="screens/01-home.html">Home</a>
+      <a href="screens/02-communities.html">Communities</a>
+      <a href="screens/05-stats.html">Stats</a>
+      <a href="screens/06-schemas.html">Schemas</a>
+      <a href="screens/07-about.html">About</a>
+    </nav>
+    <div class="cta">
+      <a href="screens/08-contact.html" class="btn btn-secondary btn-sm">Contact</a>
+      <a href="screens/02-communities.html" class="btn btn-primary btn-sm">Launch app</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-inner">
+      <span class="eyebrow"><span class="eyebrow-dot"></span>Redesign proposal · Design mode only</span>
+      <h1>Prueba Protocol <span class="accent">on the AIFS rails.</span></h1>
+      <p class="hero-sub">A full design proposal that brings <strong>pruebaprotocol.org</strong> in line with the All In For Sport design system — so the protocol and the foundation can live under one domain without feeling like two products. Eight screens, every feature intact, dark canvas, blue primary, magenta accent.</p>
+      <div class="hero-actions">
+        <a href="screens/01-home.html" class="btn btn-primary btn-lg">View the home screen →</a>
+        <a href="screens/02-communities.html" class="btn btn-secondary btn-lg">Browse communities</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="screens-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Eight screens, one system.</h2>
+        <p>Each screen below is a self-contained, production-style page that an evaluator can browse independently. Click any card to open it in the preview.</p>
+      </div>
+      <div class="screens-grid">
+        <a class="screen-card" href="screens/01-home.html">
+          <div class="screen-card-num">01 / HOME</div>
+          <div>
+            <h3>Landing</h3>
+            <div class="screen-card-sub">Hero, live stats, featured communities, recent attestations</div>
+          </div>
+          <p>The first page a visitor lands on. Mission, live network counts, the most recent on-chain activity, and the path into the community directory.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar primary" style="flex:2"></div>
+            <div class="preview-bar muted"></div>
+            <div class="preview-bar muted"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/02-communities.html">
+          <div class="screen-card-num">02 / DIRECTORY</div>
+          <div>
+            <h3>Communities</h3>
+            <div class="screen-card-sub">Search, filter pills, sort, paginated grid</div>
+          </div>
+          <p>Every community that has issued an attestation. Search by name, filter by activity type, sort by activity or A–Z.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar primary"></div>
+            <div class="preview-bar muted" style="flex:2"></div>
+            <div class="preview-bar primary" style="flex:0.5"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/03-community-detail.html">
+          <div class="screen-card-num">03 / ENTITY</div>
+          <div>
+            <h3>Community detail</h3>
+            <div class="screen-card-sub">Profile, stats, sessions, decisions, members</div>
+          </div>
+          <p>Profile for one community — total sessions, decisions, and participants. Tabbed view into their attestations, schema usage, and member roster.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar primary" style="flex:0.5"></div>
+            <div class="preview-bar muted"></div>
+            <div class="preview-bar primary" style="flex:2"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/04-attestation-detail.html">
+          <div class="screen-card-num">04 / EAS</div>
+          <div>
+            <h3>Attestation detail</h3>
+            <div class="screen-card-sub">Schema data, issuer → recipient, IPFS, on-chain</div>
+          </div>
+          <p>The explorer for a single attestation. Decoded payload, schema reference, the bot or member that issued it, the on-chain transaction, and related records.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar muted"></div>
+            <div class="preview-bar primary"></div>
+            <div class="preview-bar muted" style="flex:2"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/05-stats.html">
+          <div class="screen-card-num">05 / NETWORK</div>
+          <div>
+            <h3>Stats dashboard</h3>
+            <div class="screen-card-sub">Counters, line chart, top communities, schema usage</div>
+          </div>
+          <p>Network-wide health. Daily attestation volume, top communities by activity, schema adoption, and what's happening on-chain right now.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar primary" style="flex:0.5"></div>
+            <div class="preview-bar primary" style="flex:1.5"></div>
+            <div class="preview-bar muted"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/06-schemas.html">
+          <div class="screen-card-num">06 / REGISTRY</div>
+          <div>
+            <h3>Schema registry</h3>
+            <div class="screen-card-sub">Activity, governance, certification, more</div>
+          </div>
+          <p>Every EAS schema the protocol supports. Field definitions, attestation count, and the address that registered each one.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar muted" style="flex:2"></div>
+            <div class="preview-bar primary"></div>
+            <div class="preview-bar muted"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/07-about.html">
+          <div class="screen-card-num">07 / MISSION</div>
+          <div>
+            <h3>About / mission</h3>
+            <div class="screen-card-sub">Problem, solution, principles, open source</div>
+          </div>
+          <p>The why. Who Prueba is for, how the protocol works under the hood, the four principles we won't compromise on, and where the codebase lives.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar primary" style="flex:2"></div>
+            <div class="preview-bar muted" style="flex:0.5"></div>
+            <div class="preview-bar primary" style="flex:1"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+        <a class="screen-card" href="screens/08-contact.html">
+          <div class="screen-card-num">08 / REACH</div>
+          <div>
+            <h3>Contact / Footer</h3>
+            <div class="screen-card-sub">Form, channels, FAQ, full footer</div>
+          </div>
+          <p>How communities, funders, and developers get in touch. Telegram, GitHub, Farcaster, the AIFS shared channels, and a direct line to the protocol team.</p>
+          <div class="screen-card-preview">
+            <div class="preview-bar muted"></div>
+            <div class="preview-bar primary" style="flex:0.5"></div>
+            <div class="preview-bar muted" style="flex:2"></div>
+          </div>
+          <span class="screen-card-link">Open screen →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="system-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>Bound to the AIFS design system.</h2>
+        <p>Tokens, typography, and component shapes are pulled directly from the active <code>All In For Sport DESIGN.md</code>. Every screen below uses the same palette, type scale, and component rules.</p>
+      </div>
+      <div class="system-grid">
+        <div class="system-block">
+          <h3>Color tokens</h3>
+          <div class="color-row">
+            <div class="color-swatch" style="background:#111111"></div>
+            <div class="color-info">
+              <div class="color-name">Background</div>
+              <div class="color-hex">#111111 · near-black canvas, dark only</div>
+            </div>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background:#2AA0F6"></div>
+            <div class="color-info">
+              <div class="color-name">Primary</div>
+              <div class="color-hex">#2AA0F6 · actions, links, highlights</div>
+            </div>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background:#F301F8"></div>
+            <div class="color-info">
+              <div class="color-name">Secondary</div>
+              <div class="color-hex">#F301F8 · decorative glows only, never text</div>
+            </div>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background:#1f2937"></div>
+            <div class="color-info">
+              <div class="color-name">Surface raised</div>
+              <div class="color-hex">#1f2937 · cards, elevated surfaces</div>
+            </div>
+          </div>
+          <div class="color-row">
+            <div class="color-swatch" style="background:#374151"></div>
+            <div class="color-info">
+              <div class="color-name">Border</div>
+              <div class="color-hex">#374151 · hairline dividers</div>
+            </div>
+          </div>
+        </div>
+        <div class="system-block">
+          <h3>Typography</h3>
+          <div class="typo-row">
+            <div class="typo-label">Display</div>
+            <div class="typo-sample display">Coordination infrastructure</div>
+          </div>
+          <div class="typo-row">
+            <div class="typo-label">Body</div>
+            <div class="typo-sample body">Built on EAS attestations and IPFS metadata, designed for communities without wallets.</div>
+          </div>
+          <div class="typo-row">
+            <div class="typo-label">Mono</div>
+            <div class="typo-sample mono">0x9a3f…8e2d · 0xab12cd34…f7</div>
+          </div>
+          <div class="typo-row">
+            <div class="typo-label">Label</div>
+            <div class="typo-sample" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--fg-3)">COMMUNITY ACTIVITY</div>
+          </div>
+          <div class="typo-row">
+            <div class="typo-label">Eyebrow</div>
+            <div class="typo-sample" style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--primary)">ON-CHAIN ATTESTATIONS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col footer-brand">
+        <div class="logo">
+          <span class="logo-mark">P</span>
+          <span class="logo-text"><strong>Prueba</strong><span>Protocol</span></span>
+        </div>
+        <p>Proof of Recognized Use, Evidence-Based Attestation. An open protocol on EAS for communities to record their work on-chain — no wallets required.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="screens/01-home.html">Home</a></li>
+          <li><a href="screens/02-communities.html">Communities</a></li>
+          <li><a href="screens/05-stats.html">Stats</a></li>
+          <li><a href="screens/06-schemas.html">Schemas</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="screens/07-about.html">About</a></li>
+          <li><a href="screens/06-schemas.html">Schemas</a></li>
+          <li><a href="screens/07-about.html">GitHub</a></li>
+          <li><a href="screens/05-stats.html">API</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Connect</h4>
+        <ul>
+          <li><a href="screens/08-contact.html">Contact</a></li>
+          <li><a href="screens/08-contact.html">Telegram</a></li>
+          <li><a href="screens/08-contact.html">Discord</a></li>
+          <li><a href="screens/08-contact.html">Farcaster</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>Design mode only · Live pruebaprotocol.org untouched · 2026</span>
+      <span>Built on the All In For Sport design system</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
