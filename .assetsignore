@@ -12,5 +12,10 @@ lib/**
 scripts/**
 docs/**
 *.tsbuildinfo
+*.artifact.json
+*.json
+*.md
 package-lock.json
 pnpm-lock.yaml
+wrangler.jsonc
+.assetsignore
